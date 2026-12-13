@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Shield, Users, Flag, Trophy, BarChart3, ScrollText, Search } from 'lucide-react';
+import { Shield, Users, Flag, Trophy, BarChart3, ScrollText, Search, type LucideIcon } from 'lucide-react';
 import { clsx } from 'clsx';
 import { rpc, ApiError } from '../lib/api';
 import { useAuth } from '../store/auth';
@@ -18,16 +18,17 @@ export default function Admin() {
   const isAdmin = role === 'admin';
   const [tab, setTab] = useState<'stats' | 'players' | 'reports' | 'tournaments' | 'logs'>('stats');
   if (role !== 'admin' && role !== 'moderator') return <EmptyState icon={<Shield className="size-8" />} text={t('admin.forbidden')} />;
-  const tabs = [
+  type TabKey = 'stats' | 'players' | 'reports' | 'tournaments' | 'logs';
+  const tabs: [TabKey, LucideIcon, string][] = [
     ['stats', BarChart3, t('admin.stats')], ['players', Users, t('admin.players')], ['reports', Flag, t('admin.reports')],
-    ...(isAdmin ? [['tournaments', Trophy, t('admin.tournaments')]] : []), ['logs', ScrollText, t('admin.logs')],
-  ] as const;
+    ...(isAdmin ? [['tournaments', Trophy, t('admin.tournaments')] as [TabKey, LucideIcon, string]] : []), ['logs', ScrollText, t('admin.logs')],
+  ];
   return (
     <div>
       <PageTitle>{t('nav.admin')} <span className="ml-2 rounded-full bg-gold/15 px-2 py-0.5 align-middle text-xs text-gold">{role}</span></PageTitle>
       <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-white/5 p-1" role="tablist">
         {tabs.map(([k, Icon, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k as typeof tab)}
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             className={clsx('flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold', tab === k ? 'bg-emerald text-night' : 'text-white/70')}>
             <Icon className="size-4" />{label}
           </button>

@@ -20,7 +20,7 @@ export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>
   return data as T;
 }
 
-export async function edge<T = unknown>(name: string, body: unknown): Promise<T> {
+export async function edge<T = unknown>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().functions.invoke(name, { body });
   if (error) {
     // Les erreurs HTTP portent un JSON { error } dans le contexte de la réponse.
