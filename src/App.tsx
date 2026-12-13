@@ -26,6 +26,7 @@ const Friends = lazy(() => import('./pages/Friends'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Admin = lazy(() => import('./pages/Admin'));
+const AdminPlayer = lazy(() => import('./pages/Admin').then(m => ({ default: m.AdminPlayer })));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function Splash() {
@@ -80,6 +81,7 @@ export default function App() {
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/player/:id" element={<AdminPlayer />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

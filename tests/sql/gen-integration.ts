@@ -198,6 +198,31 @@ as(U.A);
 sql(`select public.admin_reactivate('${U.D}', 'appel accepté'); select public.admin_adjust_points('${U.B}', 100, 'compensation incident');`);
 asserts('journal sanctions et solde', `(select count(*) from public.admin_audit_log where action in ('suspend','reactivate','adjust_points') and reason is not null and actor_id is not null) = 3`);
 
+// 11. Espace administrateur avancé
+as(U.A);
+asserts('tableau de bord', `(select (public.admin_dashboard(14)->'totals'->>'players')::int = 4 and jsonb_array_length(public.admin_dashboard(14)->'daily') = 14)`);
+asserts('fiche joueur avec e-mail (admin)', `(public.admin_player_detail('${U.B}')->>'email') = 'bob@example.com' and jsonb_array_length(public.admin_player_detail('${U.B}')->'games') >= 1`);
+expectError('réglage inconnu refusé', `perform public.admin_set_setting('hack', '1'::jsonb)`, 'unknown_setting');
+expectError('réglage invalide refusé', `perform public.admin_set_setting('daily_bonus_points', '"beaucoup"'::jsonb)`, 'invalid_setting');
+sql(`select public.admin_set_setting('daily_bonus_points', '40'::jsonb);`);
+asserts('réglage appliqué', `(select value #>> '{}' from public.app_settings where key = 'daily_bonus_points') = '40'`);
+sql(`insert into t_ids select 't2', public.admin_create_tournament('Coupe annulée', 'duel', 4, now() + interval '2 day', now() + interval '1 day');`);
+for (const u of [U.A, U.B]) { as(u); sql(`select public.register_tournament((select id from t_ids where k='t2'));`); }
+as(U.A);
+sql(`select public.admin_start_tournament_now((select id from t_ids where k='t2'));`);
+asserts('tournoi lancé immédiatement', `(select status from public.tournaments where id=(select id from t_ids where k='t2')) = 'running'`);
+asserts('liste admin des tournois', `(select count(*) from public.admin_list_tournaments()) = 2`);
+expectError('annulation sans motif', `perform public.admin_cancel_tournament((select id from t_ids where k='t2'), '')`, 'reason_required');
+sql(`select public.admin_cancel_tournament((select id from t_ids where k='t2'), 'test annulation');`);
+as(null);
+asserts('aucun match prêt après annulation', `(select count(*) from public.claim_ready_matches()) = 0`);
+asserts('aucun prix pour un tournoi annulé', `(select count(*) from public.wallet_transactions where reference_id=(select id::text from t_ids where k='t2')) = 0`);
+as(U.C);
+asserts('fiche joueur sans e-mail (modérateur)', `(public.admin_player_detail('${U.B}')->>'email') is null`);
+expectError('modérateur ne gère pas les tournois', `perform public.admin_list_tournaments()`, 'forbidden');
+as(U.B);
+expectError('joueur sans accès au tableau de bord', `perform public.admin_dashboard(14)`, 'forbidden');
+
 // 11. Abandon et forfait sur expiration
 sql(`reset role; select 'TOUS LES TESTS SQL ONT RÉUSSI' as resultat;`);
 console.log(out.join('\n'));

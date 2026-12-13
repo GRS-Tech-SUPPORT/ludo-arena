@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { createGame } from '../engine';
 import { Board } from '../components/Board';
 import { Link, Navigate } from 'react-router-dom';
@@ -15,6 +16,14 @@ export default function Landing() {
   const t = useT();
   const { session, signIn, error } = useAuth();
   const [busy, setBusy] = useState(false);
+  // Liens YouTube réglés dans l'administration (repli : variables de compilation).
+  const [promo, setPromo] = useState<{ video: string | null; channel: string | null }>({ video: APP.youtubeVideoUrl, channel: APP.youtubeChannelUrl });
+  useEffect(() => {
+    void supabase?.from('app_settings').select('value').eq('key', 'promo_links').maybeSingle().then(({ data }) => {
+      const v = data?.value as { video_url?: string | null; channel_url?: string | null } | undefined;
+      if (v) setPromo({ video: v.video_url || APP.youtubeVideoUrl, channel: v.channel_url || APP.youtubeChannelUrl });
+    });
+  }, []);
   if (session) return <Navigate to="/lobby" replace />;
   const features = [
     { icon: Swords, text: t('landing.f1') },
@@ -53,10 +62,10 @@ export default function Landing() {
             {error && <p role="alert" className="text-sm text-red-400">{t('auth.failed')}</p>}
             <p className="text-xs text-muted">{t('landing.privacy')}</p>
           </div>
-          {(APP.youtubeVideoUrl || APP.youtubeChannelUrl) && (
+          {(promo.video || promo.channel) && (
             <div className="flex flex-wrap justify-center gap-3 text-sm">
-              {APP.youtubeVideoUrl && <a href={APP.youtubeVideoUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-gold hover:underline"><PlayCircle className="size-4" />{t('landing.video')}</a>}
-              {APP.youtubeChannelUrl && <a href={APP.youtubeChannelUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-muted hover:text-white"><Video className="size-4" />{t('landing.channel')}</a>}
+              {promo.video && <a href={promo.video} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-gold hover:underline"><PlayCircle className="size-4" />{t('landing.video')}</a>}
+              {promo.channel && <a href={promo.channel} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-muted hover:text-white"><Video className="size-4" />{t('landing.channel')}</a>}
             </div>
           )}
         </motion.div>
