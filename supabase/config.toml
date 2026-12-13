@@ -1,0 +1,12 @@
+# Configuration Supabase CLI (extrait). project_id est renseigné par `supabase link`.
+[functions.game-action]
+verify_jwt = true
+[functions.room-start]
+verify_jwt = true
+[functions.matchmaking]
+verify_jwt = true
+[functions.delete-account]
+verify_jwt = true
+# Appelée par pg_cron avec l'en-tête x-cron-secret (pas de JWT utilisateur).
+[functions.game-tick]
+verify_jwt = false

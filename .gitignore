@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-demo
+.env
+.env.local
+# .env.production ne contient que des valeurs publiques : il est versionné
+.env.*.local
+*.log
+.DS_Store
+supabase/.temp
+supabase/.branches
+coverage

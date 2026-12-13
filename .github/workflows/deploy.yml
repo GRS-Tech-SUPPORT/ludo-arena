@@ -1,0 +1,76 @@
+# Compilation, tests et publication sur GitHub Pages à chaque mise à jour de main.
+name: Déploiement GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test-db:
+    name: Migrations + scénario SQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Tests base de données
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: bash scripts/test-db.sh
+
+  build:
+    name: Tests et compilation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm test
+      - name: Vérification des types (informative)
+        run: npm run typecheck
+        continue-on-error: true
+      - name: Compilation de production
+        env:
+          # Variables PUBLIQUES (Settings > Secrets and variables > Actions > Variables)
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://erxmbsymwghmdhplzjtz.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_GisCBioVRYXBPR59x030Mg_JLuKRxcR' }}
+          VITE_YOUTUBE_VIDEO_URL: ${{ vars.VITE_YOUTUBE_VIDEO_URL }}
+          VITE_YOUTUBE_CHANNEL_URL: ${{ vars.VITE_YOUTUBE_CHANNEL_URL }}
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  deploy:
+    name: Publication
+    needs: [build, test-db]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

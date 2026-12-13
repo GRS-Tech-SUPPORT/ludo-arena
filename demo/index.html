@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0F172A" />
+<title>LUDO ARENA — Démo jouable (GRS)</title>
+<meta name="claude:search" content="Jeu de Ludo jouable dans le navigateur contre l’ordinateur, en duel ou à quatre joueurs. Plateau sombre aux quatre couleurs avec le logo GRS au centre, dé animé, tutoriel guidé et règles en français et en créole haïtien. Aussi appelé Ludo King, petits chevaux ou Parcheesi.">
+<style>
+:root { --night:#0F172A; --night2:#111827; --night3:#1E293B; --em:#10B981; --gold:#F59E0B; --muted:#94A3B8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+  background: radial-gradient(1200px 600px at 50% -10%, #1e293b 0%, #0F172A 55%) fixed, #0F172A; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+.screen { display: none; min-height: 100dvh; }
+.screen.open { display: block; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 12px; }
+.card { background: linear-gradient(180deg, rgba(30,41,59,.85), rgba(17,24,39,.92)); border: 1px solid rgba(148,163,184,.14); border-radius: 20px; box-shadow: 0 10px 30px -12px rgba(0,0,0,.6); padding: 16px; }
+.btn { min-height: 46px; border-radius: 14px; padding: 10px 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s, opacity .2s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.em { background: var(--em); color: var(--night); } .btn.gold { background: var(--gold); color: var(--night); }
+.btn.ghost { background: rgba(255,255,255,.06); } .btn.out { border: 1px solid rgba(255,255,255,.18); background: transparent; }
+.muted { color: var(--muted); }
+/* Menu */
+#menu .hero { display: grid; gap: 24px; align-items: center; padding: 16px 4px 32px; }
+@media (min-width: 900px) { #menu .hero { grid-template-columns: 1fr 1fr; } }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 8px; }
+.brand { font-weight: 900; letter-spacing: .25em; font-size: 12px; color: var(--muted); }
+.seg { display: flex; background: rgba(255,255,255,.06); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { min-height: 38px; padding: 0 12px; border-radius: 9px; background: transparent; font-weight: 700; font-size: 13px; color: rgba(255,255,255,.75); flex: 1; }
+.seg button[aria-checked=true], .seg button[aria-pressed=true] { background: var(--em); color: var(--night); }
+h1 { font-size: clamp(34px, 7vw, 52px); line-height: 1.05; margin: 10px 0 4px; font-weight: 900; letter-spacing: -.02em; }
+h1 span { color: var(--gold); }
+.logo { height: 100px; width: auto; filter: drop-shadow(0 6px 18px rgba(59,130,246,.35)); }
+.stack { display: grid; gap: 10px; max-width: 420px; }
+.label { font-size: 13px; color: var(--muted); margin: 6px 0 -2px; }
+.note { font-size: 12.5px; color: var(--muted); background: rgba(255,255,255,.04); border-radius: 12px; padding: 10px 12px; }
+.opts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.opts label { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.opts input { width: 20px; height: 20px; accent-color: var(--em); }
+/* Jeu */
+.game { display: grid; gap: 10px; }
+@media (min-width: 1000px) { .game { grid-template-columns: minmax(0, 720px) 320px; align-items: start; } }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; margin-bottom: 8px; }
+@media (min-width: 640px) { .chips { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+.chip { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); font-size: 12.5px; min-width: 0; }
+.chip.active { border-color: rgba(245,158,11,.75); background: rgba(245,158,11,.12); }
+.chip .dot, li .dot { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.chip .nm { font-weight: 700; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .hm { color: var(--muted); font-size: 11px; }
+.bubble { position: absolute; right: 6px; top: -6px; font-size: 26px; animation: pop 2.2s ease forwards; pointer-events: none; }
+@keyframes pop { 0% { transform: scale(0) translateY(0); opacity: 1; } 20% { transform: scale(1.3) translateY(-14px); } 80% { opacity: 1; } 100% { transform: scale(1) translateY(-34px); opacity: 0; } }
+.boardbox { position: relative; background: var(--night2); border-radius: 18px; padding: 4px; box-shadow: 0 20px 50px -20px #000; border: 1px solid rgba(255,255,255,.08); }
+svg.board { display: block; width: 100%; height: auto; user-select: none; }
+.tok { cursor: default; } .tok .ring, .tok .arrow { display: none; }
+.tok.legal { cursor: pointer; } .tok.legal .ring, .tok.legal .arrow { display: inline; }
+.tok.legal .ring { animation: ring .9s ease-in-out infinite alternate; }
+.tok.legal .body { stroke: var(--gold); stroke-width: .09; }
+@keyframes ring { from { stroke-width: .09; stroke-opacity: 1; } to { stroke-width: .2; stroke-opacity: .25; } }
+.controls { position: sticky; bottom: 0; z-index: 5; background: rgba(15,23,42,.95); backdrop-filter: blur(8px); border-radius: 18px; padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+@media (min-width: 1000px) { .controls { position: static; background: transparent; padding: 0; } }
+.row { display: flex; gap: 10px; align-items: center; }
+#dice { width: 64px; height: 64px; flex: none; border-radius: 16px; background: linear-gradient(135deg, #fff, #e2e8f0); display: grid; place-items: center; box-shadow: 0 10px 25px -8px rgba(0,0,0,.7); transition: box-shadow .2s; }
+#dice.hl { box-shadow: 0 0 0 4px rgba(245,158,11,.7), 0 10px 25px -8px rgba(0,0,0,.7); }
+#dice.rolling { animation: spin .5s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
+#status { font-weight: 800; font-size: 14px; min-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#status.mine { color: var(--gold); }
+#reacts { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+#reacts button { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 20px; }
+#toast { position: absolute; left: 50%; top: 42%; transform: translateX(-50%) scale(.9); background: rgba(15,23,42,.92); color: var(--gold); font-weight: 800; padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(245,158,11,.4); opacity: 0; transition: .2s; pointer-events: none; white-space: nowrap; font-size: 14px; }
+#toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(3px); display: none; place-items: center; padding: 12px; z-index: 30; }
+.overlay.open { display: grid; }
+.overlay .card { width: 100%; max-width: 430px; text-align: center; }
+#res-trophy { font-size: 56px; filter: grayscale(1); } #res-trophy.gold { filter: none; }
+#res-list { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; text-align: left; }
+#res-list li { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px 12px; }
+#res-list li.me { background: rgba(16,185,129,.15); outline: 1px solid rgba(16,185,129,.4); }
+#res-list li span:nth-child(3) { flex: 1; font-weight: 700; } #res-list small { color: var(--muted); }
+#tuto { position: fixed; left: 12px; right: 12px; top: 74px; max-width: 440px; margin: 0 auto; display: none; z-index: 20; }
+#tuto.open { display: block; } #tuto .card { box-shadow: 0 0 0 1px rgba(245,158,11,.45), 0 12px 32px -8px rgba(245,158,11,.4); }
+#tuto-n { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.gameHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.gameHead img { height: 32px; }
+.badge { font-size: 12px; background: rgba(6,182,212,.12); color: #a5f3fc; border-radius: 10px; padding: 6px 10px; }
+.reduce *, .reduce *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px 0 24px; }
+</style>
+</head>
+<body>
+<!-- MENU -->
+<section id="menu" class="screen open">
+  <div class="wrap">
+    <div class="topbar">
+      <span class="brand">LUDO ARENA</span>
+      <div class="seg" role="radiogroup" aria-label="Langue / Lang">
+        <button data-lang="fr" role="radio">FR</button><button data-lang="ht" role="radio">KR</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div class="stack">
+        <img class="logo" alt="GRS" />
+        <div><h1>LUDO <span>ARENA</span></h1><div class="muted" data-t="tagline"></div></div>
+        <div class="label" data-t="mode"></div>
+        <div class="seg"><button data-mode="duel" aria-pressed="true" data-t="duel"></button><button data-mode="classic" aria-pressed="false" data-t="classic"></button></div>
+        <div class="label" data-t="diff"></div>
+        <div class="seg"><button data-diff="easy" aria-pressed="false" data-t="easy"></button><button data-diff="normal" aria-pressed="true" data-t="normal"></button><button data-diff="hard" aria-pressed="false" data-t="hard"></button></div>
+        <button id="start" class="btn em" data-t="start"></button>
+        <button id="start-tuto" class="btn out" data-t="tuto"></button>
+        <button id="rules-btn" class="btn ghost" data-t="rules"></button>
+        <div class="opts">
+          <label><input type="checkbox" id="opt-sound" /> <span data-t="sound"></span></label>
+          <label><input type="checkbox" id="opt-reduce" /> <span data-t="reduce"></span></label>
+        </div>
+        <p class="note" data-t="note"></p>
+      </div>
+      <div class="card" style="padding:6px" aria-hidden="true"><svg id="preview" class="board" viewBox="-0.1 -0.1 15.2 15.2"></svg></div>
+    </div>
+    <footer>© GRS — LUDO ARENA</footer>
+  </div>
+</section>
+
+<!-- JEU -->
+<section id="game" class="screen">
+  <div class="wrap">
+    <div class="gameHead"><img class="logo" alt="GRS" style="height:32px" /><span class="badge">🤖 <span data-t="bot"></span></span></div>
+    <div class="game">
+      <div>
+        <div id="chips" class="chips"></div>
+        <div class="boardbox"><svg id="board" class="board" viewBox="-0.1 -0.1 15.2 15.2" role="group" aria-label="Plateau"></svg><div id="toast" role="status" aria-live="polite"></div></div>
+      </div>
+      <div class="controls">
+        <div class="row">
+          <div id="dice" aria-live="polite" aria-label="Dé"><svg viewBox="0 0 100 100" width="55" height="55"></svg></div>
+          <div style="flex:1;min-width:0">
+            <div id="status" aria-live="polite"></div>
+            <div class="row" style="margin-top:6px;gap:8px"><button id="roll" class="btn gold" style="flex:1" data-t="roll"></button><button id="quit" class="btn ghost" data-t="quit"></button></div>
+          </div>
+        </div>
+        <div id="reacts" role="toolbar" aria-label="Réactions"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TUTORIEL -->
+<div id="tuto" role="dialog" aria-live="polite"><div class="card">
+  <div id="tuto-n"></div><p id="tuto-text" style="margin:6px 0 12px"></p>
+  <div class="row"><button id="tuto-ok" class="btn em" style="flex:1" data-t="ok"></button><button id="tuto-skip" class="btn ghost" data-t="skip"></button></div>
+</div></div>
+
+<!-- RÉSULTAT -->
+<div id="result" class="overlay" role="dialog" aria-modal="true"><div class="card">
+  <div id="res-trophy">🏆</div><h2 id="res-title" style="margin:4px 0"></h2><div id="res-version" class="muted" style="font-size:12px"></div>
+  <ol id="res-list"></ol>
+  <div style="display:grid;gap:8px"><button id="again" class="btn gold" data-t="again"></button><button id="to-menu" class="btn ghost" data-t="lobby"></button></div>
+</div></div>
+
+<!-- RÈGLES -->
+<div id="rules" class="overlay" role="dialog" aria-modal="true"><div class="card" style="text-align:left">
+  <h2 data-t="rules" style="margin-top:0"></h2><p id="rules-body"></p><button id="rules-close" class="btn em" style="width:100%">OK</button>
+</div></div>
+
+<script>/*__LOGO__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
