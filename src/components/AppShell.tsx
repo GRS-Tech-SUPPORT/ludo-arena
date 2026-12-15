@@ -67,6 +67,11 @@ export function AppShell() {
                 <Bell className="size-5" />
                 {unread > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold">{unread > 99 ? '99+' : unread}</span>}
               </NavLink>
+              {me.profile.role !== 'player' && (
+                <NavLink to="/admin" className={({ isActive }) => clsx('flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-bold lg:hidden', isActive ? 'bg-gold text-night' : 'bg-gold/15 text-gold')} aria-label={t('nav.admin')}>
+                  <Shield className="size-4" /><span className="hidden min-[380px]:inline">{t('nav.admin')}</span>
+                </NavLink>
+              )}
               <NavLink to="/settings" className="rounded-xl p-2.5 hover:bg-white/5 lg:hidden" aria-label={t('nav.settings')}><Settings className="size-5" /></NavLink>
               <NavLink to="/profile" className="flex items-center gap-2 rounded-full pr-1 hover:bg-white/5" aria-label={t('nav.profile')}>
                 <Avatar url={me.profile.avatar_url} name={me.profile.username} size={34} ring="ring-2 ring-emerald/50" />

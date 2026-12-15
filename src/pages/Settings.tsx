@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogOut, Shield, Trash2 } from 'lucide-react';
 import { useAuth } from '../store/auth';
 import { useSettings } from '../store/settings';
 import { api, ApiError } from '../lib/api';
@@ -37,6 +37,11 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <PageTitle>{t('settings.title')}</PageTitle>
+      {me.profile.role !== 'player' && (
+        <Link to="/admin" className="flex min-h-14 items-center gap-3 rounded-2xl bg-gold/15 px-4 font-bold text-gold ring-1 ring-gold/40">
+          <Shield className="size-5" />{t('nav.admin')}
+        </Link>
+      )}
       <Card className="space-y-3">
         <label className="block text-sm">{t('settings.username')}<input className={input} value={username} maxLength={20} pattern="[A-Za-z0-9_\-.]{3,20}" onChange={e => setUsername(e.target.value)} /></label>
         <label className="block text-sm">{t('settings.displayName')}<input className={input} value={displayName} maxLength={40} onChange={e => setDisplayName(e.target.value)} /></label>
