@@ -4,7 +4,8 @@ import { useOnlineGame } from '../hooks/useOnlineGame';
 import { useAuth } from '../store/auth';
 import { useT, errorKey } from '../lib/i18n';
 import { GameView } from '../components/GameView';
-import { ChatPanel, ReactionBar } from '../components/Chat';
+import { ChatPanel, ChatStrip, ReactionBar } from '../components/Chat';
+import { play, vibrate } from '../lib/sound';
 import { GameResult, type ResultRow } from '../components/GameResult';
 import { ErrorBox, Modal, Spinner, toast } from '../components/ui';
 import { db } from '../lib/supabase';
@@ -27,6 +28,13 @@ export default function OnlineGame() {
 
   useEffect(() => { usePresenceStore.getState().setMine(finished ? 'online' : 'ingame'); return () => usePresenceStore.getState().setMine('online'); }, [finished]);
   useEffect(() => { if (chatOpen) setSeen(g.messages.length); }, [chatOpen, g.messages.length]);
+  // Nouveau message d'un autre joueur : petit son (et vibration légère) si le chat est fermé.
+  const lastMsg = g.messages[g.messages.length - 1];
+  useEffect(() => {
+    if (!lastMsg || lastMsg.sender_id === uid || chatOpen) return;
+    if (Date.now() - new Date(lastMsg.created_at).getTime() > 15000) return; // anciens messages au chargement
+    play('message'); vibrate('tick');
+  }, [lastMsg?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Résultat officiel : lu depuis game_players après clôture serveur.
   useEffect(() => {
@@ -64,7 +72,10 @@ export default function OnlineGame() {
         avatars={avatars} away={g.away} reactions={g.reactions} connection={g.connection}
         onOpenChat={() => setChatOpen(true)} unreadChat={Math.max(0, g.messages.length - seen)}
         reactionSlot={<ReactionBar onSend={(e) => void g.sendReaction(e).catch(err => toast(t(errorKey((err as ApiError).code)), 'error'))} />}
-        chatSlot={<div className="hidden h-80 lg:block">{chat}</div>}
+        chatSlot={<>
+          <div className="hidden h-80 lg:block">{chat}</div>
+          <ChatStrip messages={g.messages} profiles={g.profiles} myId={uid} unread={Math.max(0, g.messages.length - seen)} onOpen={() => setChatOpen(true)} />
+        </>}
       />
       <Modal open={chatOpen} onClose={() => setChatOpen(false)} title={t('game.chat')}>
         <div className="h-[60vh]">{chat}</div>

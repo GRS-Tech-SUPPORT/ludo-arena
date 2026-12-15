@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flag, Send, ShieldBan } from 'lucide-react';
+import { Flag, MessageCircle, Send, ShieldBan } from 'lucide-react';
 import { APP } from '../config';
 import { useT, errorKey } from '../lib/i18n';
 import { Avatar, Button, Modal, toast } from './ui';
@@ -18,6 +18,30 @@ export function ReactionBar({ onSend, disabled }: { onSend: (emoji: string) => v
           className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/5 text-xl transition hover:bg-white/10 active:scale-90 disabled:opacity-40">{e}</button>
       ))}
     </div>
+  );
+}
+
+/**
+ * Barre de chat toujours visible sous le plateau (téléphone) : dernier message reçu
+ * ou invitation à écrire ; un toucher ouvre la discussion complète.
+ */
+export function ChatStrip({ messages, profiles, myId, unread, onOpen }: {
+  messages: ChatMessage[]; profiles: Record<string, { username: string; avatar_url: string | null }>;
+  myId: string | null; unread: number; onOpen: () => void;
+}) {
+  const t = useT();
+  const last = messages[messages.length - 1];
+  const who = last ? (last.sender_id === myId ? t('chat.you') : profiles[last.sender_id]?.username ?? '?') : null;
+  return (
+    <button type="button" onClick={onOpen} aria-label={t('game.chat')}
+      className={`flex min-h-12 w-full items-center gap-2 rounded-xl border px-3 text-left text-sm transition active:scale-[.99] lg:hidden ${unread ? 'border-emerald/60 bg-emerald/10' : 'border-white/10 bg-white/5'}`}>
+      <MessageCircle className="size-5 shrink-0 text-emerald" aria-hidden />
+      <span className="min-w-0 flex-1 truncate">
+        {last ? <><span className="font-semibold">{who} : </span><span className="text-white/80">{last.body}</span></>
+          : <span className="text-muted">{t('chat.write')}</span>}
+      </span>
+      {unread > 0 && <span className="grid min-w-6 place-items-center rounded-full bg-emerald px-1.5 text-xs font-bold text-night">{unread}</span>}
+    </button>
   );
 }
 

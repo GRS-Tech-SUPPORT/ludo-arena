@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, GraduationCap, Swords, Users, BookOpen } from 'lucide-react';
+import { Bot, GraduationCap, Swords, Users, BookOpen, MessageCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { createGame, chooseMove, GameAuthority, secureDice, type Difficulty, type GameMode, type GameState } from '../engine';
 import { GameView } from '../components/GameView';
@@ -119,7 +119,8 @@ function TrainingGame({ mode, difficulty, tutorial, onExit, onAgain }: { mode: G
   return (
     <div className="px-2 py-2 sm:px-4">
       <GameView state={state} myId={ME} pending={pending} deadline={null} onRoll={roll} onMove={move} onLeave={onExit}
-        banner={<div className="flex items-center gap-2 rounded-xl bg-cyan-500/10 px-3 py-1.5 text-xs text-cyan-200"><Bot className="size-4" />{t('training.title')} · {t(`training.${difficulty}`)}</div>} />
+        banner={<div className="flex items-center gap-2 rounded-xl bg-cyan-500/10 px-3 py-1.5 text-xs text-cyan-200"><Bot className="size-4" />{t('training.title')} · {t(`training.${difficulty}`)}</div>}
+        chatSlot={<p className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-xs text-muted"><MessageCircle className="size-4 shrink-0" aria-hidden />{t('chat.trainingNote')}</p>} />
       <AnimatePresence>
         {tutoStep >= 0 && tutoStep < tuto.length && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="dialog" aria-label={t('training.tutorial')}
