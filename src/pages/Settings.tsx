@@ -7,6 +7,7 @@ import { api, ApiError } from '../lib/api';
 import { useT, errorKey } from '../lib/i18n';
 import { Button, Card, Modal, PageTitle, Toggle, toast } from '../components/ui';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { canVibrate, play, vibrate } from '../lib/sound';
 
 export default function SettingsPage() {
   const t = useT();
@@ -23,7 +24,7 @@ export default function SettingsPage() {
   const syncPrefs = (patch: Partial<typeof st>) => {
     st.set(patch);
     const s = { ...useSettings.getState() };
-    void api.updateProfile({ p_settings: { sound: s.sound, volume: s.volume, animations: s.animations, reactions: s.reactions, notifications: s.notifications, show_online: s.showOnline } }).catch(() => {});
+    void api.updateProfile({ p_settings: { sound: s.sound, volume: s.volume, music: s.music, music_volume: s.musicVolume, vibration: s.vibration, animations: s.animations, reactions: s.reactions, notifications: s.notifications, show_online: s.showOnline } }).catch(() => {});
   };
   const save = async () => {
     setBusy(true);
@@ -48,12 +49,21 @@ export default function SettingsPage() {
       </Card>
       <Card className="space-y-1">
         <div className="flex min-h-11 items-center justify-between"><span className="text-sm">{t('settings.language')}</span><LanguageSwitch /></div>
-        <Toggle label={t('settings.sound')} checked={st.sound} onChange={v => syncPrefs({ sound: v })} />
-        <label className="flex min-h-11 items-center justify-between gap-4 text-sm">{t('settings.volume')}
-          <input type="range" min={0} max={1} step={0.05} value={st.volume} onChange={e => syncPrefs({ volume: Number(e.target.value) })} className="w-40 accent-emerald" /></label>
         <Toggle label={t('settings.reduceMotion')} checked={!st.animations} onChange={v => syncPrefs({ animations: !v })} />
         <Toggle label={t('settings.reactions')} checked={st.reactions} onChange={v => syncPrefs({ reactions: v })} />
         <Toggle label={t('settings.notifications')} checked={st.notifications} onChange={v => syncPrefs({ notifications: v })} />
+      </Card>
+      <Card className="space-y-1">
+        <h2 className="mb-1 font-bold">{t('settings.soundTitle')}</h2>
+        <Toggle label={t('settings.muteAll')} checked={st.muted} onChange={v => st.set({ muted: v })} />
+        <Toggle label={t('settings.music')} checked={st.music} onChange={v => syncPrefs({ music: v })} />
+        <label className="flex min-h-11 items-center justify-between gap-4 text-sm">{t('settings.musicVolume')}
+          <input type="range" min={0} max={1} step={0.05} value={st.musicVolume} disabled={!st.music || st.muted} onChange={e => st.set({ musicVolume: Number(e.target.value) })} onPointerUp={() => syncPrefs({})} className="w-40 accent-emerald disabled:opacity-40" /></label>
+        <Toggle label={t('settings.sfx')} checked={st.sound} onChange={v => { syncPrefs({ sound: v }); if (v) setTimeout(() => play('pop'), 50); }} />
+        <label className="flex min-h-11 items-center justify-between gap-4 text-sm">{t('settings.sfxVolume')}
+          <input type="range" min={0} max={1} step={0.05} value={st.volume} disabled={!st.sound || st.muted} onChange={e => st.set({ volume: Number(e.target.value) })} onPointerUp={() => { syncPrefs({}); play('land'); }} className="w-40 accent-emerald disabled:opacity-40" /></label>
+        {canVibrate && <Toggle label={t('settings.vibration')} checked={st.vibration} onChange={v => { syncPrefs({ vibration: v }); if (v) vibrate('six'); }} />}
+        <p className="text-xs text-muted">{canVibrate ? '' : t('settings.vibrationNote') + ' '}{t('settings.musicCredit')}</p>
       </Card>
       <Card>
         <h2 className="mb-1 font-bold">{t('settings.privacy')}</h2>

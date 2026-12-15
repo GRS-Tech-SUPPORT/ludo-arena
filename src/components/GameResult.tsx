@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Avatar, Button } from './ui';
 import { COLOR_HEX } from './Board';
 import { useT } from '../lib/i18n';
-import { play } from '../lib/sound';
+import { play, vibrate } from '../lib/sound';
 import type { GameState } from '../engine';
 
 export interface ResultRow { id: string; name: string; avatar?: string | null; placement: number; points?: number | null; xp?: number | null; rating?: number | null; abandoned?: boolean }
@@ -18,7 +18,7 @@ export function GameResult({ state, myId, rows, official, onAgain, onDetails, on
   const t = useT();
   const mine = rows.find(r => r.id === myId);
   const won = mine?.placement === 1;
-  useEffect(() => { play(won ? 'win' : 'lose'); }, [won]);
+  useEffect(() => { play(won ? 'win' : 'lose'); if (won) vibrate('win'); }, [won]);
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-3 backdrop-blur-sm">
       <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} role="dialog" aria-modal="true" aria-label={t('game.over')}

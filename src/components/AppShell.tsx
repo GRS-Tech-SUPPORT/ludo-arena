@@ -8,6 +8,7 @@ import { useT } from '../lib/i18n';
 import { usePresence } from '../hooks/usePresence';
 import { useNotificationsLive } from '../hooks/useNotifications';
 import { ConnectionBanner } from './ConnectionBanner';
+import { MuteButton } from './MuteButton';
 
 export function AppShell() {
   const t = useT();
@@ -54,6 +55,7 @@ export function AppShell() {
               <div className="flex items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1.5 text-sm font-bold text-gold" title={t('profile.walletNote')}>
                 <Coins className="size-4" aria-hidden /><span className="tabular-nums">{me.balance}</span>
               </div>
+              <MuteButton className="p-2.5" />
               <NavLink to="/notifications" className="relative rounded-xl p-2.5 hover:bg-white/5" aria-label={`${t('nav.notifications')} (${unread})`}>
                 <Bell className="size-5" />
                 {unread > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold">{unread > 99 ? '99+' : unread}</span>}

@@ -16,7 +16,7 @@
 
 html, body, #root { min-height: 100%; }
 body {
-  background: radial-gradient(1200px 600px at 50% -10%, #1e293b 0%, #0F172A 55%) fixed, #0F172A;
+  background: #0F172A;
   color: #fff;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
@@ -33,3 +33,19 @@ body {
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 @keyframes pulse-ring { 0% { stroke-opacity: 1; stroke-width: .09; } 100% { stroke-opacity: .2; stroke-width: .2; } }
 .legal-ring { animation: pulse-ring .9s ease-in-out infinite alternate; }
+
+/* ---------- Fond animé GRS (bleu #0061D9 / orange #FE850A du logo) ---------- */
+.grs-bg { background: radial-gradient(1200px 600px at 50% -10%, #1e293b 0%, #0F172A 55%), #0F172A; }
+.grs-blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .22; will-change: transform; }
+.grs-blob-blue { width: 60vmax; height: 60vmax; left: -18vmax; top: -12vmax; background: radial-gradient(circle, #0061D9 0%, transparent 65%); animation: grs-drift-a 38s ease-in-out infinite alternate; }
+.grs-blob-orange { width: 50vmax; height: 50vmax; right: -16vmax; bottom: -14vmax; background: radial-gradient(circle, #FE850A 0%, transparent 65%); opacity: .16; animation: grs-drift-b 46s ease-in-out infinite alternate; }
+.grs-blob-blue2 { width: 34vmax; height: 34vmax; right: 10vmax; top: 18vmax; background: radial-gradient(circle, #014FC9 0%, transparent 65%); opacity: .12; animation: grs-drift-c 30s ease-in-out infinite alternate; }
+.grs-grid { position: absolute; inset: 0; opacity: .05;
+  background-image: linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px);
+  background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
+@keyframes grs-drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); } }
+@keyframes grs-drift-b { from { transform: translate3d(0,0,0) scale(1.1); } to { transform: translate3d(-12vmax, -9vmax, 0) scale(.95); } }
+@keyframes grs-drift-c { from { transform: translate3d(0,0,0); } to { transform: translate3d(-10vmax, 12vmax, 0); } }
+body { background: #0F172A; }
+@media (prefers-reduced-motion: reduce) { .grs-blob { animation: none !important; } }
+.reduce-motion .grs-blob { animation: none !important; }

@@ -8,6 +8,17 @@ import { Logo } from './components/Logo';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { onlineConfigured } from './config';
 import Landing from './pages/Landing';
+import { initAudio, setMusic } from './lib/sound';
+import { GrsBackground } from './components/GrsBackground';
+
+initAudio();
+
+/** Musique d'ambiance hors partie (le plateau choisit lui-même sa musique). */
+function MusicRouter() {
+  const { pathname } = useLocation();
+  useEffect(() => { if (!pathname.includes('/game/')) setMusic('lobby'); }, [pathname]);
+  return null;
+}
 
 // Chargement progressif des écrans
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
@@ -58,6 +69,8 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = lang === 'ht' ? 'ht' : lang; }, [lang]);
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <GrsBackground />
+      <MusicRouter />
       <Toasts />
       <UpdatePrompt />
       <Suspense fallback={<Splash />}>

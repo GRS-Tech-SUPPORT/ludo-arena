@@ -1,0 +1,143 @@
+{
+ "version": 1,
+ "music": {
+  "lobby": {
+   "file": "music-lobby.mp3",
+   "seconds": 19.643,
+   "peak_db": -1.5,
+   "rms_db": -11.6,
+   "kb": 308,
+   "loop": 17.1429
+  },
+  "game": {
+   "file": "music-game.mp3",
+   "seconds": 23.87,
+   "peak_db": -3.0,
+   "rms_db": -15.8,
+   "kb": 374,
+   "loop": 20.8696
+  },
+  "tension": {
+   "file": "music-tension.mp3",
+   "seconds": 9.742,
+   "peak_db": -1.5,
+   "rms_db": -10.7,
+   "kb": 153,
+   "loop": 7.7419
+  }
+ },
+ "sfx": {
+  "roll": {
+   "file": "sfx-roll.mp3",
+   "seconds": 0.75,
+   "peak_db": -4.0,
+   "rms_db": -24.5,
+   "kb": 10
+  },
+  "land": {
+   "file": "sfx-land.mp3",
+   "seconds": 0.35,
+   "peak_db": -3.0,
+   "rms_db": -23.8,
+   "kb": 5
+  },
+  "step1": {
+   "file": "sfx-step1.mp3",
+   "seconds": 0.07,
+   "peak_db": -8.0,
+   "rms_db": -22.1,
+   "kb": 2
+  },
+  "step2": {
+   "file": "sfx-step2.mp3",
+   "seconds": 0.07,
+   "peak_db": -8.0,
+   "rms_db": -23.8,
+   "kb": 2
+  },
+  "step3": {
+   "file": "sfx-step3.mp3",
+   "seconds": 0.07,
+   "peak_db": -8.0,
+   "rms_db": -23.7,
+   "kb": 2
+  },
+  "exit": {
+   "file": "sfx-exit.mp3",
+   "seconds": 0.5,
+   "peak_db": -4.0,
+   "rms_db": -17.1,
+   "kb": 7
+  },
+  "capture": {
+   "file": "sfx-capture.mp3",
+   "seconds": 0.7,
+   "peak_db": -2.0,
+   "rms_db": -16.0,
+   "kb": 9
+  },
+  "home": {
+   "file": "sfx-home.mp3",
+   "seconds": 1.4,
+   "peak_db": -4.0,
+   "rms_db": -17.9,
+   "kb": 17
+  },
+  "six": {
+   "file": "sfx-six.mp3",
+   "seconds": 0.9,
+   "peak_db": -6.0,
+   "rms_db": -20.5,
+   "kb": 11
+  },
+  "turn": {
+   "file": "sfx-turn.mp3",
+   "seconds": 0.9,
+   "peak_db": -6.0,
+   "rms_db": -17.5,
+   "kb": 11
+  },
+  "tick": {
+   "file": "sfx-tick.mp3",
+   "seconds": 0.03,
+   "peak_db": -10.0,
+   "rms_db": -23.9,
+   "kb": 1
+  },
+  "win": {
+   "file": "sfx-win.mp3",
+   "seconds": 3.2,
+   "peak_db": -1.5,
+   "rms_db": -13.2,
+   "kb": 38
+  },
+  "lose": {
+   "file": "sfx-lose.mp3",
+   "seconds": 2.0,
+   "peak_db": -4.0,
+   "rms_db": -13.9,
+   "kb": 24
+  },
+  "click": {
+   "file": "sfx-click.mp3",
+   "seconds": 0.03,
+   "peak_db": -12.0,
+   "rms_db": -25.9,
+   "kb": 1
+  },
+  "pop": {
+   "file": "sfx-pop.mp3",
+   "seconds": 0.12,
+   "peak_db": -9.0,
+   "rms_db": -20.9,
+   "kb": 2
+  },
+  "message": {
+   "file": "sfx-message.mp3",
+   "seconds": 0.4,
+   "peak_db": -9.0,
+   "rms_db": -17.6,
+   "kb": 6
+  }
+ }
+}

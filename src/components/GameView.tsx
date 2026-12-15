@@ -8,7 +8,8 @@ import { Avatar, Button } from './ui';
 import { useT } from '../lib/i18n';
 import { mmss } from '../lib/format';
 import { FINISH, type GameEvent, type GameState, type PlayerState } from '../engine';
-import { play } from '../lib/sound';
+import { play, playSteps, setMusic, vibrate } from '../lib/sound';
+import { MuteButton } from './MuteButton';
 
 export interface Reaction { id: string; playerId: string; emoji: string }
 
@@ -84,6 +85,12 @@ export function describeEvents(events: GameEvent[], state: GameState, t: ReturnT
   return null;
 }
 
+/** Programme les pas (un par case) après `delayMs` et renvoie leur durée. */
+function playStepsLater(delayMs: number, squares: number) {
+  setTimeout(() => playSteps(squares), delayMs);
+  return Math.min(Math.max(squares, 1), 12) * 95;
+}
+
 export function GameView(props: GameViewProps) {
   const { state, myId, pending, deadline, onRoll, onMove } = props;
   const t = useT();
@@ -99,12 +106,48 @@ export function GameView(props: GameViewProps) {
     lastVersion.current = state.version;
     const msg = describeEvents(state.events, state, t);
     if (msg) { setNotice(msg); setTimeout(() => setNotice(n => (n === msg ? null : n)), 2200); }
+    let delay = 0;
+    const at = (ms: number, fn: () => void) => setTimeout(fn, ms);
     for (const e of state.events) {
-      if (e.type === 'roll') play('roll');
-      if (e.type === 'move') play(e.captured.length ? 'capture' : e.finishedToken ? 'finish' : 'move');
+      if (e.type === 'roll') {
+        play('roll'); at(380, () => play('land', { gain: 0.6 }));
+        if (e.dice === 6 && e.playerId === myId) { at(460, () => play('six')); vibrate('six'); }
+        delay = 450;
+      }
+      if (e.type === 'move') {
+        const d = delay;
+        if (e.from < 0) at(d, () => play('exit'));
+        else delay += playStepsLater(d, e.to - e.from);
+        const end = delay + 40;
+        if (e.captured.length) {
+          at(end, () => play('capture'));
+          if (e.playerId === myId) vibrate('capture');
+          else if (e.captured.some(c => c.playerId === myId)) vibrate('captured');
+        } else if (e.finishedToken) {
+          at(end, () => play('home')); if (e.playerId === myId) vibrate('home');
+        } else if (e.from >= 0) at(end, () => play('land', { gain: 0.5, rate: 1.1 }));
+      }
     }
-    if (state.phase !== 'finished' && state.players[state.currentIndex].id === myId && state.phase === 'awaiting_roll') play('turn');
+    if (state.phase !== 'finished' && state.players[state.currentIndex].id === myId && state.phase === 'awaiting_roll') {
+      at(delay + 250, () => play('turn')); vibrate('turn');
+    }
   }, [state, myId, t]);
+
+  // Musique : thème de partie, puis thème de tension quand un joueur n'a plus qu'un pion à rentrer.
+  const tense = state.players.some(p => p.status === 'active' && p.tokens.filter(x => x === FINISH).length >= 3);
+  useEffect(() => { setMusic(state.phase === 'finished' ? null : tense ? 'tension' : 'game'); }, [tense, state.phase]);
+  useEffect(() => () => setMusic('lobby'), []);
+
+  // Tic-tac pendant les 5 dernières secondes de MON tour.
+  useEffect(() => {
+    if (!myTurn || !deadline) return;
+    let last = -1;
+    const id = setInterval(() => {
+      const left = Math.ceil((deadline - Date.now()) / 1000);
+      if (left <= 5 && left >= 1 && left !== last) { last = left; play('tick', { rate: left <= 2 ? 1.15 : 1 }); if (left <= 2) vibrate('tick'); }
+    }, 200);
+    return () => clearInterval(id);
+  }, [myTurn, deadline]);
 
   // Clavier : Espace/Entrée lance le dé ; 1-4 choisit un pion.
   useEffect(() => {
@@ -173,6 +216,7 @@ export function GameView(props: GameViewProps) {
                   {!!props.unreadChat && <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-emerald text-[10px] font-bold text-night">{props.unreadChat}</span>}
                 </Button>
               )}
+              <MuteButton className="px-3" />
               {props.onLeave && state.phase !== 'finished' && (
                 <Button variant="ghost" onClick={props.onLeave} aria-label={t('game.left')} className="px-3"><LogOut className="size-5" /></Button>
               )}

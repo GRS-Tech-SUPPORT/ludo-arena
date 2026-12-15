@@ -36,7 +36,12 @@ export default defineConfig(({ mode }) => {
           navigateFallback: `${base}index.html`,
           globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
           // Les données Supabase ne sont jamais servies depuis le cache.
-          runtimeCaching: [],
+          // Sons et musiques : mis en cache à la première écoute (fonctionnent ensuite hors ligne).
+          runtimeCaching: [{
+            urlPattern: ({ url }) => url.pathname.includes('/audio/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'ludo-audio-v1', expiration: { maxEntries: 40 } },
+          }],
         },
       }),
     ],

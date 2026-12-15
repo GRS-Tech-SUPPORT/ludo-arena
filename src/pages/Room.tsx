@@ -69,7 +69,11 @@ export default function RoomPage() {
         <div className="text-xs uppercase tracking-widest text-muted">{t('room.code')}</div>
         <div className="my-2 font-mono text-5xl font-black tracking-[0.3em] text-gold" aria-label={room.code.split('').join(' ')}>{room.code}</div>
         <div className="text-xs text-muted">{t('room.expiresIn', { t: mmss(left) })}</div>
-        <div className="mt-4 flex justify-center gap-2">
+        <a href={`https://wa.me/?text=${encodeURIComponent(t('room.whatsappText', { code: room.code, link }))}`} target="_blank" rel="noopener noreferrer"
+          className="mx-auto mt-4 flex min-h-12 w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 font-bold text-[#062b16] shadow-lg transition hover:brightness-110 active:scale-[.98]">
+          <WhatsAppIcon />{t('room.whatsapp')}
+        </a>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           <Button variant="ghost" onClick={() => { void navigator.clipboard.writeText(room.code); toast(t('room.copied'), 'success'); }}><Copy className="size-4" />{t('room.copy')}</Button>
           <Button variant="ghost" onClick={async () => {
             if (navigator.share) await navigator.share({ title: 'LUDO ARENA', text: `${t('room.code')} : ${room.code}`, url: link }).catch(() => {});
@@ -148,5 +152,14 @@ function InviteFriends({ open, onClose, roomId, exclude }: { open: boolean; onCl
         </ul>
       )}
     </Modal>
+  );
+}
+
+/** Logo WhatsApp (tracé simple, monochrome). */
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z" />
+    </svg>
   );
 }
