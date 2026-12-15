@@ -36,6 +36,7 @@ const PublicProfile = lazy(() => import('./pages/Profile').then(m => ({ default:
 const Friends = lazy(() => import('./pages/Friends'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Community = lazy(() => import('./pages/Community'));
 const Admin = lazy(() => import('./pages/Admin'));
 const AdminPlayer = lazy(() => import('./pages/Admin').then(m => ({ default: m.AdminPlayer })));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/u/:id" element={<PublicProfile />} />
             <Route path="/friends" element={<Friends />} />
+            <Route path="/community" element={<Community />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/admin" element={<Admin />} />

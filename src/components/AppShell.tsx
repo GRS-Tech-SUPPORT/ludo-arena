@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, Home, Gamepad2, Trophy, BarChart3, User, Settings, Users, Shield, Coins } from 'lucide-react';
+import { Bell, Home, Gamepad2, Trophy, BarChart3, User, Settings, Users, Shield, Coins, MessagesSquare } from 'lucide-react';
+import { useSupportUnread } from '../hooks/useCommunity';
 import { clsx } from 'clsx';
 import { Logo } from './Logo';
 import { Avatar } from './ui';
@@ -16,6 +17,7 @@ export function AppShell() {
   const nav = useNavigate();
   usePresence();
   const unread = useNotificationsLive();
+  const supportUnread = useSupportUnread();
   const items = [
     { to: '/lobby', icon: Home, label: t('nav.home') },
     { to: '/play', icon: Gamepad2, label: t('nav.play') },
@@ -24,6 +26,7 @@ export function AppShell() {
     { to: '/profile', icon: User, label: t('nav.profile') },
   ];
   const extra = [
+    { to: '/community', icon: MessagesSquare, label: t('community.title') },
     { to: '/friends', icon: Users, label: t('nav.friends') },
     { to: '/settings', icon: Settings, label: t('nav.settings') },
     ...(me && me.profile.role !== 'player' ? [{ to: '/admin', icon: Shield, label: t('nav.admin') }] : []),
@@ -56,6 +59,10 @@ export function AppShell() {
                 <Coins className="size-4" aria-hidden /><span className="tabular-nums">{me.balance}</span>
               </div>
               <MuteButton className="p-2.5" />
+              <NavLink to="/community" className="relative rounded-xl p-2.5 hover:bg-white/5" aria-label={`${t('community.title')}${supportUnread ? ` (${supportUnread})` : ''}`}>
+                <MessagesSquare className="size-5" />
+                {supportUnread > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold">{supportUnread}</span>}
+              </NavLink>
               <NavLink to="/notifications" className="relative rounded-xl p-2.5 hover:bg-white/5" aria-label={`${t('nav.notifications')} (${unread})`}>
                 <Bell className="size-5" />
                 {unread > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold">{unread > 99 ? '99+' : unread}</span>}

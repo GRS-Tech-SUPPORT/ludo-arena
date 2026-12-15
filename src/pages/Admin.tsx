@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Shield, Users, Flag, Trophy, BarChart3, ScrollText, Search, Settings2, ArrowLeft, Ban, RotateCcw, Coins, UserCog,
-  PlayCircle, XCircle, Pencil, Plus, ExternalLink, type LucideIcon,
+  PlayCircle, XCircle, Pencil, Plus, ExternalLink, Headset, type LucideIcon,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { rpc, ApiError } from '../lib/api';
@@ -13,13 +13,16 @@ import { Avatar, Button, Card, EmptyState, ErrorBox, Modal, PageTitle, Spinner, 
 import { BarChart, SERIES, SplitBar, StatTile, type BarDatum } from '../components/AdminCharts';
 import { dateFmt, duration } from '../lib/format';
 import { useSettings } from '../store/settings';
+import { Conversation } from '../components/Conversation';
+import { useSupportThread } from '../hooks/useCommunity';
+import { supabase } from '../lib/supabase';
 
 /**
  * Espace d'administration. L'affichage dépend du rôle lu côté serveur, mais CHAQUE action
  * est revérifiée par la fonction SQL appelée (has_role) : cette page n'accorde aucun droit.
  */
-type TabKey = 'stats' | 'players' | 'reports' | 'tournaments' | 'settings' | 'logs';
-const TAB_KEYS: TabKey[] = ['stats', 'players', 'reports', 'tournaments', 'settings', 'logs'];
+type TabKey = 'stats' | 'support' | 'players' | 'reports' | 'tournaments' | 'settings' | 'logs';
+const TAB_KEYS: TabKey[] = ['stats', 'support', 'players', 'reports', 'tournaments', 'settings', 'logs'];
 
 export default function Admin() {
   const t = useT();
@@ -32,7 +35,7 @@ export default function Admin() {
   useEffect(() => { window.history.replaceState(window.history.state, '', `#${tab}`); }, [tab]);
   if (role !== 'admin' && role !== 'moderator') return <EmptyState icon={<Shield className="size-8" />} text={t('admin.forbidden')} />;
   const tabs: [TabKey, LucideIcon, string][] = [
-    ['stats', BarChart3, t('admin.stats')], ['players', Users, t('admin.players')], ['reports', Flag, t('admin.reports')],
+    ['stats', BarChart3, t('admin.stats')], ['support', Headset, t('community.support')], ['players', Users, t('admin.players')], ['reports', Flag, t('admin.reports')],
     ...(isAdmin ? ([['tournaments', Trophy, t('admin.tournaments')], ['settings', Settings2, t('nav.settings')]] as [TabKey, LucideIcon, string][]) : []),
     ['logs', ScrollText, t('admin.logs')],
   ];
@@ -48,6 +51,7 @@ export default function Admin() {
         ))}
       </div>
       {tab === 'stats' && <DashboardTab />}
+      {tab === 'support' && <SupportTab />}
       {tab === 'players' && <PlayersTab />}
       {tab === 'reports' && <ReportsTab />}
       {tab === 'tournaments' && isAdmin && <TournamentsTab />}
@@ -569,6 +573,72 @@ function SettingsTab() {
 // =====================================================================
 // Journal
 // =====================================================================
+// ---------------------------------------------------------------------------
+// Support : messages des joueurs à l'administration
+// ---------------------------------------------------------------------------
+interface InboxRow { player_id: string; username: string; avatar_url: string | null; last_at: string; last_body: string; last_from_staff: boolean; unread: number }
+
+function SupportTab() {
+  const t = useT();
+  const lang = useSettings(s => s.language);
+  const [rows, setRows] = useState<InboxRow[] | null>(null);
+  const [open, setOpen] = useState<InboxRow | null>(null);
+  const load = useCallback(() => { void rpc<InboxRow[]>('admin_support_inbox').then(setRows).catch(() => setRows([])); }, []);
+  useEffect(() => {
+    load();
+    if (!supabase) return;
+    const ch = supabase.channel('admin-support').on('postgres_changes', { event: '*', schema: 'public', table: 'support_messages' }, load).subscribe();
+    return () => { void supabase!.removeChannel(ch); };
+  }, [load]);
+  if (!rows) return <Spinner />;
+  return (
+    <div className="grid gap-3 lg:grid-cols-[18rem_1fr]">
+      <Card className={clsx('p-2', open && 'hidden lg:block')}>
+        {rows.length === 0 ? <EmptyState icon={<Headset className="size-8" />} text={t('community.inboxEmpty')} /> : (
+          <ul className="space-y-1">
+            {rows.map(r => (
+              <li key={r.player_id}>
+                <button onClick={() => setOpen(r)} className={clsx('flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left hover:bg-white/5', open?.player_id === r.player_id && 'bg-white/10')}>
+                  <Avatar url={r.avatar_url} name={r.username} size={34} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2"><span className="truncate text-sm font-semibold">{r.username}</span>
+                      <span className="shrink-0 text-[10px] text-muted">{dateFmt(r.last_at, lang)}</span></span>
+                    <span className={clsx('block truncate text-xs', r.unread ? 'font-semibold text-white' : 'text-muted')}>{r.last_from_staff ? '↩ ' : ''}{r.last_body}</span>
+                  </span>
+                  {r.unread > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-emerald px-1 text-[10px] font-bold text-night">{r.unread}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      {open ? <SupportThread row={open} onBack={() => { setOpen(null); load(); }} /> : (
+        <Card className="hidden place-items-center text-sm text-muted lg:grid">{t('community.pickThread')}</Card>
+      )}
+    </div>
+  );
+}
+
+function SupportThread({ row, onBack }: { row: InboxRow; onBack: () => void }) {
+  const t = useT();
+  const myId = useAuth(s => s.me?.profile.id ?? null);
+  const { messages, profiles, send } = useSupportThread(row.player_id, 'staff');
+  return (
+    <Card className="flex h-[calc(100dvh-16rem)] min-h-[24rem] flex-col p-3">
+      <div className="mb-1 flex items-center gap-2 border-b border-white/10 pb-2">
+        <button onClick={onBack} className="rounded-lg p-2 hover:bg-white/5 lg:hidden" aria-label={t('common.back')}><ArrowLeft className="size-4" /></button>
+        <Avatar url={row.avatar_url} name={row.username} size={30} />
+        <span className="flex-1 truncate font-semibold">{row.username}</span>
+        <Link to={`/admin/player/${row.player_id}`} className="rounded-lg bg-white/5 px-2.5 py-1.5 text-xs">{t('community.openProfile')}</Link>
+      </div>
+      <div className="min-h-0 flex-1">
+        <Conversation messages={messages} profiles={profiles} myId={myId} onSend={send} maxLength={1000}
+          placeholder={t('community.replyPlaceholder')} empty={t('community.supportEmpty')} staffLabel={t('community.staff')} />
+      </div>
+    </Card>
+  );
+}
+
 function LogsTab() {
   const lang = useSettings(s => s.language);
   const { data, error, load } = useLoad(() => rpc<any[]>('admin_audit', { p_limit: 200 }));

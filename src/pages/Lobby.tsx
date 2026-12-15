@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Zap, UserPlus, KeyRound, Trophy, BarChart3, GraduationCap, Users, Gift, PlayCircle } from 'lucide-react';
+import { Zap, UserPlus, KeyRound, Trophy, BarChart3, GraduationCap, Users, Gift, PlayCircle, MessagesSquare, Headset } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useAuth } from '../store/auth';
 import { useT, errorKey } from '../lib/i18n';
@@ -25,6 +25,8 @@ export default function Lobby() {
     { to: '/tournaments', icon: Trophy, title: t('lobby.tournaments'), desc: t('lobby.tournamentsDesc'), accent: 'from-amber-500/25 to-amber-500/5' },
     { to: '/leaderboard', icon: BarChart3, title: t('lobby.leaderboard'), desc: t('lobby.leaderboardDesc'), accent: 'from-violet-500/25 to-violet-500/5' },
     { to: '/training', icon: GraduationCap, title: t('lobby.training'), desc: t('lobby.trainingDesc'), accent: 'from-cyan-500/25 to-cyan-500/5' },
+    { to: '/community#lounge', icon: MessagesSquare, title: t('community.lounge'), desc: t('community.loungeCard'), accent: 'from-teal-500/25 to-teal-500/5' },
+    { to: '/community#support', icon: Headset, title: t('community.support'), desc: t('community.supportCard'), accent: 'from-sky-500/25 to-sky-500/5' },
     { to: '/friends', icon: Users, title: t('lobby.friends'), desc: t('lobby.friendsDesc'), accent: 'from-pink-500/25 to-pink-500/5' },
   ];
   return (

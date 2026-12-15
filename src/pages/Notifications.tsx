@@ -24,6 +24,7 @@ export default function Notifications() {
     else if (p.game_id) nav('/profile#history');
     else if (p.tournament_id) nav(`/tournaments/${p.tournament_id}`);
     else if (n.type.startsWith('friend')) nav('/friends');
+    else if (n.type === 'support_reply') nav('/community#support');
     else load();
   };
   return (
